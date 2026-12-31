@@ -111,7 +111,7 @@ class SnapshotTests(unittest.TestCase):
         git(path, 'init', '-q')
         result = run('capture', '--repo', path)
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(json.loads(result.stdout)['repositories'][0]['path'], str(path))
+        self.assertEqual(json.loads(result.stdout)['repositories'][0]['path'], str(path.resolve()))
 
     def test_non_git_repository_is_reported_without_losing_other_results(self):
         result = run('capture', '--repo', self.repo, '--repo', self.root)
