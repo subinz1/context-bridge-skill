@@ -1,0 +1,4 @@
+interface:
+  display_name: "Context Bridge"
+  short_description: "Carry verified work into a new AI session"
+  default_prompt: "Use $context-bridge to prepare or resume a safe, evidence-backed handoff."
