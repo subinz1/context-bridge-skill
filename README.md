@@ -41,6 +41,8 @@ Repeat `--repo` to capture multiple working trees. `capture --include-paths` add
 
 The helper does not fetch, commit, or change the repository. It reports the branch, commit, local upstream information, and counts of staged, unstaged, untracked, and conflicted files. It does not include file contents, diffs, environment variables, or transcripts. It cannot verify remote CI, pull requests, or test results. Equal counts do not prove that files or their contents are unchanged.
 
+Repository-selection environment overrides such as `GIT_DIR` and `GIT_INDEX_FILE` are ignored; the helper inspects each specified working tree and its usual index.
+
 A checkpoint can still expose repository paths and branch names; `--include-paths` exposes filenames. Review both the checkpoint and the handoff for sensitive information before sharing them.
 
 ## Development

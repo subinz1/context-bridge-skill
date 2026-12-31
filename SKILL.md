@@ -27,4 +27,4 @@ python3 '<skill-directory>/scripts/git_snapshot.py' capture --repo '/path/to/rep
 python3 '<skill-directory>/scripts/git_snapshot.py' compare '/path/to/checkpoint.json'
 ```
 
-Use `capture --include-paths` only when filenames are needed and appropriate to include. To compare after moving repositories, pass one `--repo` path per saved repository, in the original order. The helper uses only local Git information; it does not validate remote state or test results. A nonzero exit or an error entry means the corresponding repository state is unknown.
+Use `capture --include-paths` only when filenames are needed and appropriate to include. To compare after moving repositories, pass one `--repo` path per saved repository, in the original order. The helper ignores inherited Git repository-selection overrides and inspects the specified working tree's usual index. It uses only local Git information; it does not validate remote state or test results. A nonzero exit or an error entry means the corresponding repository state is unknown.

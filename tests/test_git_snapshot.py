@@ -14,9 +14,9 @@ def git(path, *args, check=True):
                           stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
 
 
-def run(*args):
+def run(*args, env=None):
     return subprocess.run([sys.executable, str(SCRIPT), *map(str, args)],
-                          stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+                          stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, env=env)
 
 
 class SnapshotTests(unittest.TestCase):
@@ -91,6 +91,28 @@ class SnapshotTests(unittest.TestCase):
         repository = json.loads(run('capture', '--repo', self.repo).stdout)['repositories'][0]
         self.assertEqual((repository['ahead'], repository['behind']), (1, 0))
         self.assertEqual(repository['upstream'], f'origin/{branch}')
+
+    def test_inherited_git_environment_does_not_redirect_a_checkpoint(self):
+        other = self.root / 'other'
+        other.mkdir()
+        git(other, 'init', '-q')
+        env = os.environ.copy()
+        env['GIT_DIR'] = str(other / '.git')
+        env['GIT_WORK_TREE'] = str(other)
+        result = run('capture', '--repo', self.repo, env=env)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        repository = json.loads(result.stdout)['repositories'][0]
+        self.assertEqual(Path(repository['path']).resolve(), self.repo.resolve())
+        self.assertEqual(repository['head'], git(self.repo, 'rev-parse', 'HEAD').stdout.strip())
+
+    def test_inherited_alternate_index_does_not_change_staged_counts(self):
+        (self.repo / 'tracked.txt').write_text('staged change\n')
+        git(self.repo, 'add', 'tracked.txt')
+        env = os.environ.copy()
+        env['GIT_INDEX_FILE'] = str(self.root / 'alternate-index')
+        result = run('capture', '--repo', self.repo, env=env)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(json.loads(result.stdout)['repositories'][0]['counts']['staged'], 1)
 
     def test_conflicting_changes_are_counted(self):
         original_branch = git(self.repo, 'branch', '--show-current').stdout.strip()

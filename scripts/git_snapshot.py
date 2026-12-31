@@ -10,6 +10,11 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 CONFLICTS = {'DD', 'AU', 'UD', 'UA', 'DU', 'AA', 'UU'}
+GIT_REPOSITORY_ENV = (
+    'GIT_DIR', 'GIT_WORK_TREE', 'GIT_INDEX_FILE', 'GIT_COMMON_DIR', 'GIT_PREFIX',
+    'GIT_OBJECT_DIRECTORY', 'GIT_ALTERNATE_OBJECT_DIRECTORIES', 'GIT_NAMESPACE',
+    'GIT_CEILING_DIRECTORIES',
+)
 
 
 class SnapshotError(Exception):
@@ -17,11 +22,14 @@ class SnapshotError(Exception):
 
 
 def git(path, *args, required=True):
+    env = os.environ.copy()
+    for name in GIT_REPOSITORY_ENV:
+        env.pop(name, None)
     try:
         result = subprocess.run(
             ['git', '--no-optional-locks', '-c', 'core.fsmonitor=false', '-C',
              str(path), *args],
-            stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=False,
+            stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=False, env=env,
         )
     except OSError as exc:
         raise SnapshotError('Git or the requested directory is unavailable') from exc
